@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Agendamento de Laboratórios</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#9881;</span>
+        <div>
+          <h1>LabSchedule</h1>
+          <p>Sistema de Agendamento de Laboratórios</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" onclick="showTab('laboratorios')">Laboratórios</button>
+        <button class="nav-btn" onclick="showTab('alunos')">Alunos</button>
+        <button class="nav-btn" onclick="showTab('agendamentos')">Agendamentos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- LABORATÓRIOS -->
+    <section id="tab-laboratorios" class="tab active">
+      <div class="section-header">
+        <h2>Laboratórios</h2>
+        <button class="btn-primary" onclick="openModal('modal-lab')">+ Novo Laboratório</button>
+      </div>
+
+      <div id="lista-laboratorios" class="card-grid"></div>
+
+      <div id="modal-lab" class="modal hidden">
+        <div class="modal-box">
+          <h3 id="modal-lab-title">Novo Laboratório</h3>
+          <form id="form-lab" onsubmit="submitLab(event)">
+            <input type="hidden" id="lab-id" />
+            <label>Nome</label>
+            <input type="text" id="lab-nome" placeholder="Ex: Lab. Informática A" required />
+            <label>Capacidade</label>
+            <input type="number" id="lab-capacidade" placeholder="Ex: 30" required />
+            <label>Localização</label>
+            <input type="text" id="lab-localizacao" placeholder="Ex: Bloco B - Sala 201" />
+            <div class="modal-actions">
+              <button type="button" class="btn-outline" onclick="closeModal('modal-lab')">Cancelar</button>
+              <button type="submit" class="btn-primary">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALUNOS -->
+    <section id="tab-alunos" class="tab hidden">
+      <div class="section-header">
+        <h2>Alunos</h2>
+        <button class="btn-primary" onclick="openModal('modal-aluno')">+ Novo Aluno</button>
+      </div>
+
+      <div id="lista-alunos" class="card-grid"></div>
+
+      <div id="modal-aluno" class="modal hidden">
+        <div class="modal-box">
+          <h3 id="modal-aluno-title">Novo Aluno</h3>
+          <form id="form-aluno" onsubmit="submitAluno(event)">
+            <input type="hidden" id="aluno-id" />
+            <label>Nome</label>
+            <input type="text" id="aluno-nome" placeholder="Ex: Maria Souza" required />
+            <label>E-mail</label>
+            <input type="email" id="aluno-email" placeholder="Ex: maria@aluno.edu.br" required />
+            <label>Matrícula</label>
+            <input type="text" id="aluno-matricula" placeholder="Ex: 2024001" required />
+            <div class="modal-actions">
+              <button type="button" class="btn-outline" onclick="closeModal('modal-aluno')">Cancelar</button>
+              <button type="submit" class="btn-primary">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENDAMENTOS -->
+    <section id="tab-agendamentos" class="tab hidden">
+      <div class="section-header">
+        <h2>Agendamentos</h2>
+        <button class="btn-primary" onclick="openModal('modal-agendamento')">+ Novo Agendamento</button>
+      </div>
+
+      <div id="lista-agendamentos" class="card-grid"></div>
+
+      <div id="modal-agendamento" class="modal hidden">
+        <div class="modal-box">
+          <h3>Novo Agendamento</h3>
+          <form id="form-agendamento" onsubmit="submitAgendamento(event)">
+            <input type="hidden" id="ag-id" />
+            <label>Laboratório</label>
+            <select id="ag-laboratorio" required></select>
+            <label>Aluno</label>
+            <select id="ag-aluno" required></select>
+            <label>Início</label>
+            <input type="datetime-local" id="ag-inicio" required />
+            <label>Fim</label>
+            <input type="datetime-local" id="ag-fim" required />
+            <label>Motivo</label>
+            <input type="text" id="ag-motivo" placeholder="Ex: Projeto de pesquisa" />
+            <div class="modal-actions">
+              <button type="button" class="btn-outline" onclick="closeModal('modal-agendamento')">Cancelar</button>
+              <button type="submit" class="btn-primary">Salvar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

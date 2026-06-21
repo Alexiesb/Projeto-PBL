@@ -1,0 +1,67 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar dependências do backend
+        run: cd backend && npm install
+
+      - name: Validar sintaxe do docker-compose.yml
+        run: docker compose config
+
+      - name: Build das imagens Docker
+        run: docker compose build
+
+      - name: Subir os serviços
+        run: docker compose up -d
+
+      - name: Aguardar o backend ficar disponível
+        run: |
+          echo "Aguardando backend em http://localhost:4000/laboratorios ..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/laboratorios > /dev/null 2>&1; then
+              echo "Backend disponível após $i tentativa(s)."
+              exit 0
+            fi
+            echo "Tentativa $i/30 — aguardando 2s..."
+            sleep 2
+          done
+          echo "Backend não respondeu após 30 tentativas."
+          docker compose logs backend
+          exit 1
+
+      - name: Teste GET /laboratorios deve retornar HTTP 200
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4000/laboratorios)
+          echo "Status HTTP recebido: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "FALHA: esperado 200, recebido $STATUS"
+            docker compose logs
+            exit 1
+          fi
+          echo "Teste passou com sucesso!"
+
+      - name: Teste GET /alunos deve retornar HTTP 200
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4000/alunos)
+          echo "Status HTTP recebido: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "FALHA: esperado 200, recebido $STATUS"
+            exit 1
+          fi
+          echo "Teste passou com sucesso!"
+
+      - name: Derrubar todos os serviços
+        if: always()
+        run: docker compose down -v
